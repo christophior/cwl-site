@@ -1,3 +1,332 @@
----
-layout: default
----
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+	<title>Competitive Call of Duty — the unofficial app for the Call of Duty World League</title>
+	<meta name="description" content="The unofficial Competitive Call of Duty app followed the Call of Duty World League on iPhone and Android: news, matches and standings. It is no longer available." />
+	<link rel="canonical" href="https://codcompetitive.christophior.com/" />
+
+	<!-- Icons -->
+	<link rel="icon" href="/assets/icon.png" type="image/png" />
+	<link rel="apple-touch-icon" href="/assets/icon.png" />
+	<meta name="theme-color" content="#0b0f14" />
+
+	<!-- Link previews -->
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Competitive Call of Duty" />
+	<meta property="og:title" content="Competitive Call of Duty" />
+	<meta property="og:description" content="The unofficial app for the Call of Duty World League. An archived project." />
+	<meta property="og:url" content="https://codcompetitive.christophior.com/" />
+	<meta property="og:image" content="https://codcompetitive.christophior.com/assets/demo-poster.jpg" />
+	<meta property="og:image:alt" content="The app's News tab, listing Call of Duty esports articles." />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Competitive Call of Duty" />
+	<meta name="twitter:description" content="The unofficial app for the Call of Duty World League. An archived project." />
+	<meta name="twitter:image" content="https://codcompetitive.christophior.com/assets/demo-poster.jpg" />
+
+	<style>
+		:root {
+			--bg: #0b0f14;
+			--bg-soft: rgba(255, 255, 255, 0.035);
+			--fg: #f4f7fc;
+			--fg-muted: #9aa6b4;
+			--border: rgba(154, 166, 180, 0.22);
+			--accent: #7bd88f;
+			--accent-deep: #2f7d4a;
+			--amber: #f5a524;
+		}
+
+		@media (prefers-color-scheme: light) {
+			:root {
+				--bg: #f6f8f7;
+				--bg-soft: rgba(10, 16, 32, 0.03);
+				--fg: #101a2e;
+				--fg-muted: #5a6b87;
+				--border: rgba(16, 26, 46, 0.14);
+				--accent: #1f8a4c;
+				--accent-deep: #1d6b3d;
+			}
+		}
+
+		*,
+		*::before,
+		*::after {
+			box-sizing: border-box;
+		}
+
+		html {
+			-webkit-text-size-adjust: 100%;
+		}
+
+		body {
+			margin: 0;
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			background: var(--bg);
+			color: var(--fg);
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
+				Helvetica, Arial, sans-serif;
+			font-size: 17px;
+			line-height: 1.65;
+			-webkit-font-smoothing: antialiased;
+			position: relative;
+			overflow-x: hidden;
+		}
+
+		/* Ambient glow, purely decorative */
+		body::before {
+			content: "";
+			position: fixed;
+			inset: -30vmax 0 auto -20vmax;
+			width: 90vmax;
+			height: 90vmax;
+			border-radius: 50%;
+			background: radial-gradient(circle,
+					color-mix(in srgb, var(--accent) 22%, transparent) 0%,
+					color-mix(in srgb, var(--accent-deep) 10%, transparent) 42%,
+					transparent 68%);
+			pointer-events: none;
+			z-index: 0;
+		}
+
+		main,
+		footer {
+			position: relative;
+			z-index: 1;
+		}
+
+		main {
+			flex: 1;
+			width: 100%;
+			max-width: 43rem;
+			margin: 0 auto;
+			padding: clamp(3.5rem, 11vh, 7rem) 1rem 4rem;
+			text-align: center;
+		}
+
+		.mark {
+			width: 104px;
+			height: 104px;
+			border-radius: 23px;
+			filter: drop-shadow(0 14px 34px color-mix(in srgb, var(--accent-deep) 40%, transparent));
+		}
+
+		.device {
+			width: min(280px, 72vw);
+			margin: 3rem auto 0;
+			padding: 10px;
+			border-radius: 44px;
+			background: #111;
+			border: 1px solid var(--border);
+			box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.55);
+		}
+
+		.device video {
+			display: block;
+			width: 100%;
+			aspect-ratio: 886 / 1920;
+			border-radius: 34px;
+			background: #1c1c1e;
+			object-fit: cover;
+		}
+
+		.caption {
+			margin: 0.9rem 0 0;
+			font-size: 0.85rem;
+			color: var(--fg-muted);
+		}
+
+		h1 {
+			margin: 1.75rem 0 0;
+			font-size: clamp(2.6rem, 9vw, 4rem);
+			font-weight: 700;
+			letter-spacing: -0.035em;
+			line-height: 1.05;
+		}
+
+		.tagline {
+			margin: 1rem auto 0;
+			max-width: 30rem;
+			font-size: clamp(1.05rem, 3.4vw, 1.3rem);
+			color: var(--fg-muted);
+			text-wrap: balance;
+		}
+
+		.badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.6rem;
+			margin-top: 2rem;
+			padding: 0.5rem 1.1rem;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+			background: var(--bg-soft);
+			font-size: 0.78rem;
+			letter-spacing: 0.14em;
+			text-transform: uppercase;
+			color: var(--fg-muted);
+		}
+
+		.badge::before {
+			content: "";
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: var(--amber);
+			box-shadow: 0 0 10px color-mix(in srgb, var(--amber) 75%, transparent);
+		}
+
+		.card {
+			margin-top: 3.25rem;
+			padding: 1.75rem clamp(1.1rem, 4vw, 2rem);
+			border: 1px solid var(--border);
+			border-radius: 16px;
+			background: var(--bg-soft);
+			text-align: left;
+		}
+
+		.card h2 {
+			margin: 0 0 0.75rem;
+			font-size: 1.05rem;
+			font-weight: 600;
+			letter-spacing: -0.01em;
+		}
+
+		.card p {
+			margin: 0 0 0.9rem;
+			color: var(--fg-muted);
+		}
+
+		.card p:last-child {
+			margin-bottom: 0;
+		}
+
+		.links {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.75rem;
+			justify-content: center;
+			margin-top: 2.25rem;
+		}
+
+		.btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.55rem;
+			padding: 0.7rem 1.4rem;
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			background: var(--bg-soft);
+			color: var(--fg);
+			font-size: 0.95rem;
+			font-weight: 500;
+			text-decoration: none;
+			transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+		}
+
+		.btn:hover,
+		.btn:focus-visible {
+			border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+			background: color-mix(in srgb, var(--accent) 10%, transparent);
+			transform: translateY(-1px);
+		}
+
+		.btn svg {
+			width: 17px;
+			height: 17px;
+			flex: none;
+		}
+
+		footer {
+			padding: 2rem 1rem 2.5rem;
+			text-align: center;
+			font-size: 0.87rem;
+			color: var(--fg-muted);
+		}
+
+		footer a {
+			color: inherit;
+			text-decoration-color: var(--border);
+			text-underline-offset: 3px;
+		}
+
+		footer a:hover {
+			color: var(--fg);
+		}
+
+		:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 3px;
+			border-radius: 6px;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+
+			*,
+			*::before,
+			*::after {
+				transition: none !important;
+			}
+		}
+	</style>
+</head>
+
+<body>
+
+	<main>
+		<img class="mark" src="/assets/icon.png" width="104" height="104"
+			alt="The Competitive Call of Duty app icon." />
+
+		<h1>Competitive Call of Duty</h1>
+		<p class="tagline">The unofficial app for the Call of Duty World League. News, matches and standings, on iPhone and Android.</p>
+
+		<p class="badge">Archived project</p>
+
+		<figure class="device">
+			<video src="/assets/demo.mp4" poster="/assets/demo-poster.jpg" autoplay muted loop playsinline preload="metadata"
+				aria-label="A screen recording of the app: the News feed, the match schedule, standings and events."></video>
+		</figure>
+		<p class="caption">The app in 2019: news, schedule, standings, events and streams.</p>
+
+		<section class="card">
+			<h2>This project is no longer available</h2>
+			<p>
+				Competitive Call of Duty was an app I built in 2019 for fans following the Call of Duty
+				World League: the latest news, every match, live standings and where to watch, in one place.
+			</p>
+			<p>
+				The World League ended with the 2019 season, and the app was retired with it. It is no
+				longer on the App Store or Google Play. This page is kept online as a record of the project.
+			</p>
+		</section>
+
+		<nav class="links">
+			<a class="btn" href="https://christophior.com">
+				<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+					stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Z" />
+					<path d="M1.5 8h13M8 1.5c1.7 1.9 2.6 4.1 2.6 6.5S9.7 12.6 8 14.5C6.3 12.6 5.4 10.4 5.4 8S6.3 3.4 8 1.5Z" />
+				</svg>
+				More projects
+			</a>
+		</nav>
+	</main>
+
+	<footer>
+		<p>&copy; <a href="https://christophior.com">Christophior LLC</a></p>
+	</footer>
+
+	<script>
+		if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			var v = document.querySelector('.device video');
+			if (v) { v.removeAttribute('autoplay'); v.pause(); v.setAttribute('controls', ''); }
+		}
+	</script>
+
+</body>
+
+</html>
